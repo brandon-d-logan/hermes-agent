@@ -1,25 +1,6 @@
-import { useStore } from '@nanostores/react'
-import { memo, useEffect } from 'react'
+import { memo } from 'react'
 
-import { PrTag } from '@/app/chat/pr-tag'
-import { StatusRow } from '@/components/chat/status-row'
-import {
-  type ActionItemSpec,
-  ActionsContextMenu,
-  ActionsMenu,
-  type MenuKit,
-  renderActionItem
-} from '@/components/ui/actions-menu'
-import { Button } from '@/components/ui/button'
-import { Codicon } from '@/components/ui/codicon'
-import { CopyButton } from '@/components/ui/copy-button'
-import { DiffCount } from '@/components/ui/diff-count'
 import type { HermesGitBranch } from '@/global'
-import { useI18n } from '@/i18n'
-import { displayPath } from '@/lib/display-path'
-import { openWorktreeDialog, registerRepoStatusCwd, repoStatusForCwd, repoWorktreesForCwd } from '@/store/coding-status'
-import { notifyError } from '@/store/notifications'
-import { $pullRequestsByBranch, branchPrKey, refreshPullRequests } from '@/store/pull-requests'
 
 // Tiny uppercase section header, matching the composer "+" menu's labels.
 const MENU_SECTION = 'text-[0.625rem] font-semibold uppercase tracking-wider text-(--ui-text-tertiary)'
