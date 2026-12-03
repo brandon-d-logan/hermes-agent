@@ -3467,7 +3467,10 @@ async function forkUpdateStatus(updateRoot: string, force: boolean): Promise<Upd
     }
   }
 
-  const git = args => runGit(args, { cwd: updateRoot }).then(r => r.stdout.trim())
+  const runGit = (args: string[], options: { cwd: string }) =>
+    runOptionalGit(resolveGitBinary(), args, options, execGit)
+
+  const git = (args: string[]) => runGit(args, { cwd: updateRoot }).then(r => r.stdout.trim())
 
   const objectKnown = sha =>
     runGit(['cat-file', '-e', `${sha}^{commit}`], { cwd: updateRoot }).then(r => r.code === 0)
