@@ -10,6 +10,7 @@ import { sessionShouldHaveTranscript } from '@/app/session/hooks/use-session-act
 import { Thread } from '@/components/assistant-ui/thread'
 // Backdrop removed — chat background is solid via bg-(--ui-chat-surface-background)
 import { TranscriptWindowProvider } from '@/components/assistant-ui/thread/transcript-window'
+import { FreePlanLimitProvider, useFreePlanLimitOwner } from '@/components/assistant-ui/thread/use-free-plan-limit'
 import { useSetupChatView } from '@/components/onboarding/first-run/assembly'
 import { IntroCopy } from '@/components/onboarding/first-run/intro-copy'
 import { usePaneGroup, usePaneVisible } from '@/components/pane-shell/pane-visibility'
@@ -419,6 +420,13 @@ export function ChatRuntimeBoundary({
   // still names older marks, so the entry point must stay live here too.
   const olderAvailable = history.page ? history.page.olderAvailable : windowed || restBackfillAvailable
   const isHistorical = Boolean(history.page)
+  const freeLimit = useFreePlanLimitOwner({
+    messages, busy, isHistorical,
+    sessionId: runtimeId,
+    storedId,
+    view,
+    reload: onReload
+  })
   const newerAvailable = history.page?.newerAvailable ?? false
   const { revealRow, returnToLatest } = history
   const historicalMessages = history.page?.messages
@@ -464,7 +472,9 @@ export function ChatRuntimeBoundary({
   return (
     <ComposerScopeProvider value={composerScope}>
       <TranscriptWindowProvider value={transcriptWindow}>
-        <AssistantRuntimeProvider runtime={runtime}>{children}</AssistantRuntimeProvider>
+        <FreePlanLimitProvider value={freeLimit}>
+          <AssistantRuntimeProvider runtime={runtime}>{children}</AssistantRuntimeProvider>
+        </FreePlanLimitProvider>
       </TranscriptWindowProvider>
     </ComposerScopeProvider>
   )
