@@ -69,18 +69,15 @@ async function textNodeOccurrences(page: Page, text: string): Promise<number> {
     ([expected, surfaceSelector]: [string, string]) => {
       const surfaces = document.querySelectorAll(surfaceSelector)
       const viewport = surfaces[surfaces.length - 1]?.querySelector('[data-slot="aui_thread-viewport"]')
-
       if (!viewport) {return 0}
 
       const walker = document.createTreeWalker(viewport, NodeFilter.SHOW_TEXT)
       let count = 0
-
       while (walker.nextNode()) {
         if (walker.currentNode.textContent?.includes(expected)) {
           count += 1
         }
       }
-
       return count
     },
     [text, SURFACE] as [string, string],
@@ -91,7 +88,6 @@ async function transcriptTextOrder(page: Page): Promise<string[]> {
   return page.evaluate((surfaceSelector: string) => {
     const surfaces = document.querySelectorAll(surfaceSelector)
     const viewport = surfaces[surfaces.length - 1]?.querySelector('[data-slot="aui_thread-viewport"]')
-
     if (!viewport) {return []}
 
     return Array.from(viewport.querySelectorAll<HTMLElement>('[data-role="message"], [data-message-id]'))
@@ -104,7 +100,6 @@ async function transcriptMessageOrder(page: Page): Promise<string[]> {
   return page.evaluate((surfaceSelector: string) => {
     const surfaces = document.querySelectorAll(surfaceSelector)
     const viewport = surfaces[surfaces.length - 1]?.querySelector('[data-slot="aui_thread-viewport"]')
-
     if (!viewport) {return []}
 
     return Array.from(
@@ -159,7 +154,6 @@ async function reopenInferenceSession(page: Page): Promise<void> {
 function relevantOrder(messages: string[]): string[] {
   return messages.flatMap(message => {
     if (message.includes(ORIGINAL_PROMPT)) {return [ORIGINAL_PROMPT]}
-
     if (message.includes(CORRECTION)) {return [CORRECTION]}
 
     return []
@@ -169,9 +163,7 @@ function relevantOrder(messages: string[]): string[] {
 function steerTurnOrder(messages: string[]): string[] {
   return messages.flatMap(message => {
     if (message.includes(ORIGINAL_PROMPT)) {return [ORIGINAL_PROMPT]}
-
     if (message.includes(CORRECTION)) {return [CORRECTION]}
-
     if (message.includes(CORRECTED_REPLY)) {return [CORRECTED_REPLY]}
 
     return []
@@ -193,7 +185,7 @@ test.describe('correction session switch', () => {
     fixture = null
   })
 
-  test('keeps a live correction in place and does not duplicate its original prompt after switching sessions', async (_fixtures, testInfo: TestInfo) => {
+  test('keeps a live correction in place and does not duplicate its original prompt after switching sessions', async ({}, testInfo: TestInfo) => {
     const { page } = fixture!
 
     // A blank draft does not exercise session hydration. Seed a real second
@@ -251,7 +243,7 @@ test.describe('correction session switch', () => {
       .toEqual([ORIGINAL_PROMPT, CORRECTION, CORRECTED_REPLY])
   })
 
-  test('keeps an inference-time correction visible through a warm session switch', async (_fixtures, testInfo: TestInfo) => {
+  test('keeps an inference-time correction visible through a warm session switch', async ({}, testInfo: TestInfo) => {
     const { mock, page } = fixture!
 
     await send(page, OTHER_SESSION_PROMPT)
